@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Telefon">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Telefon</title>
+<style>
+:root{--g:#34c759;--r:#ff3b30;--card:#1c1c1e;--line:#38383a;--sub:#8e8e93}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;overscroll-behavior:none}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+.scr.on{display:flex}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Einstellungen */
+#setup{overflow-y:auto;display:none;padding-left:16px;padding-right:16px}
+#setup.on{display:block}
+#setup h1{font-size:34px;font-weight:700;margin:8px 4px 16px}
+.grp{background:var(--card);border-radius:12px;margin-bottom:22px;overflow:hidden}
+.cap{color:var(--sub);font-size:13px;margin:0 16px 6px}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 16px;border-top:.5px solid var(--line)}
+.row:first-child{border-top:0}
+.row label{flex:1;font-size:17px}
+input[type=text],select,textarea{font:inherit;font-size:17px;color:#fff;background:transparent;border:0;outline:0;text-align:right;flex:1.3;min-width:0;-webkit-user-select:text;user-select:text}
+select{text-align-last:right;color:var(--sub)}
+textarea{text-align:left;width:100%;min-height:120px;padding:10px 0;resize:vertical;line-height:1.4}
+.seg{display:flex;background:#2c2c2e;border-radius:9px;padding:2px;flex:1.6}
+.seg button{flex:1;border:0;background:none;color:#fff;font:inherit;font-size:13px;padding:7px 2px;border-radius:7px}
+.seg button.on{background:#636366}
+.hint{color:var(--sub);font-size:13px;margin:-14px 16px 22px;line-height:1.4}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.pre button{border:0;background:var(--card);color:#0a84ff;font:inherit;font-size:15px;padding:9px 14px;border-radius:18px}
+.go{display:block;width:100%;border:0;border-radius:14px;background:var(--g);color:#fff;font:inherit;font-size:19px;font-weight:600;padding:16px;margin:4px 0 14px}
+.go:active{opacity:.7}
+.file{color:#0a84ff;font-size:17px}
+.file input{display:none}
+#avPrev{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#3a3a3c}
+
+/* Warten */
+#wait{background:#000}
+#waitInfo{margin:auto;color:#222;font-size:13px}
+
+/* Anruf */
+.bg{background:radial-gradient(120% 70% at 50% 0%,#4a4f5c 0%,#262a33 45%,#121418 100%)}
+.who{text-align:center;margin-top:9vh}
+.av{width:92px;height:92px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(#a5a9b3,#858a94);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:500;color:#fff;background-size:cover;background-position:center}
+.nm{font-size:34px;font-weight:400;letter-spacing:.2px;line-height:1.15;padding:0 10px;word-break:break-word}
+.lb{font-size:17px;color:rgba(255,255,255,.65);margin-top:6px}
+.sp{flex:1}
+.small{display:flex;justify-content:space-between;padding:0 30px;margin-bottom:34px}
+.small div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:rgba(255,255,255,.85)}
+.small svg{width:26px;height:26px}
+.big{display:flex;justify-content:space-between;padding:0 30px}
+.big div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px}
+.btn{width:78px;height:78px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;padding:0}
+.btn svg{width:34px;height:34px;fill:#fff}
+.red{background:var(--r)}.grn{background:var(--g)}
+.grn.pulse{animation:p 1.6s ease-in-out infinite}
+@keyframes p{50%{transform:scale(1.06)}}
+.btn:active{filter:brightness(.8)}
+
+/* Im Gespräch */
+#tm{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 0;padding:0 18px;margin-bottom:40px}
+.grid div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px}
+.gb{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0;display:flex;align-items:center;justify-content:center}
+.gb.act{background:#fff}.gb.act svg{fill:#000}
+.gb svg{width:32px;height:32px;fill:#fff}
+.end{display:flex;justify-content:center}
+#ended{color:var(--r)}
+</style>
+</head>
+<body>
+
+<!-- EINSTELLUNGEN -->
+<section id="setup" class="scr on">
+  <h1>Fake-Anruf</h1>
+
+  <div class="pre" id="presets"></div>
+
+  <p class="cap">ANRUFER</p>
+  <div class="grp">
+    <div class="row"><label for="nm">Name</label><input type="text" id="nm" placeholder="Name" autocomplete="off"></div>
+    <div class="row"><label for="lb">Bezeichnung</label><input type="text" id="lb" placeholder="Mobil"></div>
+    <div class="row"><label>Foto</label><img id="avPrev" alt=""><span class="file"><label for="avIn" style="font-size:17px">Wählen</label><input type="file" id="avIn" accept="image/*"></span></div>
+  </div>
+
+  <p class="cap">ABLAUF</p>
+  <div class="grp">
+    <div class="row"><label for="dl">Anruf nach</label>
+      <select id="dl"><option value="3">3 Sekunden</option><option value="10">10 Sekunden</option><option value="30">30 Sekunden</option><option value="60">1 Minute</option><option value="120">2 Minuten</option><option value="300">5 Minuten</option></select></div>
+    <div class="row"><label for="rg">Klingelton</label>
+      <select id="rg"><option value="1">An</option><option value="0">Aus</option></select></div>
+  </div>
+
+  <p class="cap">NACH DEM ANNEHMEN</p>
+  <div class="grp">
+    <div class="row"><div class="seg" id="mode"><button data-v="voice">Stimme</button><button data-v="files">Aufnahmen</button><button data-v="silent">Stille</button></div></div>
+    <div class="row" id="advRow"><label>Nächster Satz</label><div class="seg" id="adv"><button data-v="auto">Automatisch</button><button data-v="tap">Per Tippen</button></div></div>
+    <div class="row vOnly"><label for="vc">Stimme</label><select id="vc"></select></div>
+    <div class="row vOnly" style="display:block"><textarea id="lines" placeholder="Ein Satz pro Zeile"></textarea></div>
+    <div class="row fOnly"><label>Sprachdateien</label><span class="file"><label for="fIn" id="fLbl" style="font-size:17px">Wählen</label><input type="file" id="fIn" accept="audio/*" multiple></span></div>
+  </div>
+  <p class="hint" id="modeHint"></p>
+
+  <button class="go" id="start">Anruf planen</button>
+  <p class="hint" style="margin-top:0">Nach dem Start wird der Bildschirm schwarz. Doppelt tippen bricht ab. Bei „Per Tippen“ kommt der nächste Satz, wenn du irgendwo auf den Gesprächsbildschirm tippst. Klingelton und Stimme sind nur hörbar, wenn der Stumm-Schalter aus ist.</p>
+</section>
+
+<!-- WARTEN -->
+<section id="wait" class="scr"><div id="waitInfo"></div></section>
+
+<!-- EINGEHEND -->
+<section id="ring" class="scr bg">
+  <div class="who"><div class="av" data-av></div><div class="nm" data-nm></div><div class="lb" data-lb></div></div>
+  <div class="sp"></div>
+  <div class="small">
+    <div><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7Z"/></svg>Erinnerung</div>
+    <div><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6.1L4.5 21l4.3-2.3c1 .2 2.1.3 3.2.3 5.5 0 10-3.6 10-8s-4.5-8-10-8Z"/></svg>Nachricht</div>
+  </div>
+  <div class="big">
+    <div><button class="btn red" id="decline"><svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg></button>Ablehnen</div>
+    <div><button class="btn grn pulse" id="accept"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg></button>Annehmen</div>
+  </div>
+</section>
+
+<!-- IM GESPRÄCH -->
+<section id="call" class="scr bg">
+  <div class="who"><div class="av" data-av></div><div class="nm" data-nm></div><div class="lb" id="tm">00:00</div></div>
+  <div class="sp"></div>
+  <div class="grid" id="grid">
+    <div><button class="gb" data-t><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z"/></svg></button>Audio</div>
+    <div><button class="gb"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z"/></svg></button>FaceTime</div>
+    <div><button class="gb" data-t><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9h-1.7ZM3.3 3.3 2 4.6l18 18 1.3-1.3-18-18Z"/></svg></button>Stumm</div>
+    <div><button class="gb"><svg viewBox="0 0 24 24"><path d="M15 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6Zm9 4c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4Z"/></svg></button>Hinzufügen</div>
+    <div><button class="gb"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm1 13h-2v-6h2v6Zm0-8h-2V6h2v2Z"/></svg></button>Mehr</div>
+    <div><button class="gb"><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="6" cy="11" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="18" cy="11" r="2"/><circle cx="6" cy="17" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="18" cy="17" r="2"/><circle cx="12" cy="22" r="1.6"/></svg></button>Ziffern</div>
+  </div>
+  <div class="end"><button class="btn red" id="hang"><svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg></button></div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PRESETS={
+  'Notfall Familie':{nm:'Mama',lb:'Mobil',lines:'Hey, wo bist du gerade? | 4\nKannst du bitte sofort nach Hause kommen? Es ist dringend. | 5\nNein, nicht am Telefon. Komm einfach, bitte. | 4\nOkay, beeil dich. Bis gleich.'},
+  'Chef':{nm:'Chef',lb:'Mobil',lines:'Hallo, hast du kurz Zeit? | 4\nWir haben ein Problem mit dem Server, ich brauche dich sofort. | 5\nKannst du dich in den nächsten Minuten einloggen? | 4\nSuper, danke dir. Bis gleich.'},
+  'Kumpel':{nm:'Alex',lb:'Mobil',lines:'Ey, wo steckst du? | 4\nIch steh hier mit einer Panne, kannst du mich abholen? | 5\nPerfekt, ich schick dir den Standort. | 3\nBis gleich.'}
+};
+const DEF={nm:'Mama',lb:'Mobil',dl:'10',rg:'1',mode:'voice',adv:'tap',vc:'',lines:PRESETS['Notfall Familie'].lines,av:''};
+let S={...DEF};
+try{S={...DEF,...JSON.parse(localStorage.getItem('fakecall')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('fakecall',JSON.stringify(S))}catch(e){}};
+
+// Felder
+const bind=(id,key)=>{const el=$('#'+id);el.value=S[key];el.addEventListener('input',()=>{S[key]=el.value;save()})};
+bind('nm','nm');bind('lb','lb');bind('dl','dl');bind('rg','rg');bind('lines','lines');
+const seg=(id,key)=>{const w=$('#'+id);const set=()=>{w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S[key]));ui()};
+  w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;save();set()});set()};
+function ui(){
+  $$('.vOnly').forEach(r=>r.style.display=S.mode==='voice'?(r.querySelector('textarea')?'block':'flex'):'none');
+  $$('.fOnly').forEach(r=>r.style.display=S.mode==='files'?'flex':'none');
+  $('#advRow').style.display=S.mode==='silent'?'none':'flex';
+  $('#modeHint').textContent=S.mode==='voice'?'Optional hinter einem Satz: | Sekunden Pause, z. B. „Wo bist du? | 4“. Ohne Angabe 3 Sekunden.'
+    :S.mode==='files'?'Nimm pro Satz eine Sprachmemo auf und wähle alle Dateien hier aus. Sie laufen in alphabetischer Reihenfolge der Dateinamen. Dateien werden nicht gespeichert und müssen nach einem Neustart erneut gewählt werden.'
+    :'Nach dem Annehmen läuft nur die Gesprächszeit.';
+}
+seg('mode','mode');seg('adv','adv');
+
+$('#presets').innerHTML=Object.keys(PRESETS).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRESETS[b.dataset.k];
+  Object.assign(S,p);['nm','lb','lines'].forEach(k=>$('#'+k).value=S[k]);save()});
+
+// Stimmen
+function loadVoices(){const v=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang));const sel=$('#vc');
+  sel.innerHTML='<option value="">Standard</option>'+v.map(x=>`<option value="${x.name.replace(/"/g,'&quot;')}">${x.name.replace(/</g,'&lt;')}</option>`).join('');sel.value=S.vc}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+$('#vc').addEventListener('change',e=>{S.vc=e.target.value;save()});
+
+// Foto
+const showAv=()=>{const i=$('#avPrev');if(S.av){i.src=S.av;i.style.display=''}else{i.removeAttribute('src');i.style.display='none'}};showAv();
+$('#avIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=240;
+  const m=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,240,240);S.av=c.toDataURL('image/jpeg',.85);save();showAv()};img.src=URL.createObjectURL(f)});
+
+// Audiodateien
+let ctx,buffers=[],files=[];
+$('#fIn').addEventListener('change',e=>{files=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,'de',{numeric:true}));$('#fLbl').textContent=files.length+' gewählt'});
+
+// Bildschirme
+const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id))};
+let wake=null;const keepAwake=async()=>{try{wake=await navigator.wakeLock.request('screen')}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wake)keepAwake()});
+
+// Klingelton (eigene Melodie, Web Audio)
+let ringT=null;
+function tone(f,t,d,g){const o=ctx.createOscillator(),o2=ctx.createOscillator(),a=ctx.createGain();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;
+  const m=ctx.createGain();m.gain.value=.25;o2.connect(m);m.connect(a);o.connect(a);a.connect(ctx.destination);
+  a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.01);a.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o2.start(t);o.stop(t+d);o2.stop(t+d)}
+function ringOnce(){const t=ctx.currentTime+.05,n=[659,784,988,1319,988,784,659,784,988,784];n.forEach((f,i)=>tone(f,t+i*.14,.5,.35));}
+function ringStart(){if(S.rg!=='1')return;ringOnce();ringT=setInterval(ringOnce,2600);if(navigator.vibrate)navigator.vibrate([800,400,800,400,800,400,800])}
+function ringStop(){clearInterval(ringT);ringT=null;if(navigator.vibrate)navigator.vibrate(0)}
+
+// Ablauf
+let waitT=null,missT=null,timerT=null,stepT=null,step=0,steps=[],playing=null,active=false,busy=false;
+function fill(){const n=S.nm||'Unbekannt';$$('[data-nm]').forEach(e=>e.textContent=n);$$('[data-lb]').forEach(e=>e.textContent=S.lb||'Mobil');
+  $$('[data-av]').forEach(e=>{if(S.av){e.style.backgroundImage=`url(${S.av})`;e.textContent=''}else{e.style.backgroundImage='';e.textContent=(n.trim()[0]||'?').toUpperCase()}})}
+
+$('#start').addEventListener('click',async()=>{
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+  const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(0);
+  if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
+  buffers=[];if(S.mode==='files'){for(const f of files){try{buffers.push(await ctx.decodeAudioData(await f.arrayBuffer()))}catch(e){}}}
+  fill();keepAwake();show('wait');$('#waitInfo').textContent='';
+  waitT=setTimeout(incoming,(+S.dl)*1000);
+});
+let lastTap=0;$('#wait').addEventListener('touchend',()=>{const n=Date.now();if(n-lastTap<350)reset();lastTap=n});
+$('#wait').addEventListener('dblclick',reset);
+
+function incoming(){show('ring');ringStart();missT=setTimeout(reset,35000)}
+$('#decline').addEventListener('click',reset);
+$('#accept').addEventListener('click',()=>{ringStop();clearTimeout(missT);show('call');active=true;
+  const t0=Date.now();const tm=$('#tm');tm.textContent='00:00';
+  timerT=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);tm.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+  steps=S.mode==='voice'?S.lines.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*\|\s*(\d+(?:[.,]\d+)?)\s*$/);return m?{txt:m[1],p:parseFloat(m[2].replace(',','.'))}:{txt:l,p:3}})
+       :S.mode==='files'?buffers.map(b=>({buf:b,p:3})):[];
+  step=0;setTimeout(next,1200);
+});
+function next(){if(!active||step>=steps.length)return;const st=steps[step++];busy=true;
+  const done=()=>{busy=false;if(!active)return;if(S.adv==='auto')stepT=setTimeout(next,st.p*1000)};
+  if(st.txt!==undefined){const u=new SpeechSynthesisUtterance(st.txt);u.lang='de-DE';const v=speechSynthesis.getVoices().find(x=>x.name===S.vc);if(v)u.voice=v;u.rate=1.02;u.onend=done;speechSynthesis.speak(u)}
+  else{const s=ctx.createBufferSource();s.buffer=st.buf;s.connect(ctx.destination);s.onended=done;s.start();playing=s}
+}
+$('#call').addEventListener('click',e=>{if(e.target.closest('#hang'))return;const g=e.target.closest('.gb');if(g&&g.hasAttribute('data-t'))g.classList.toggle('act');
+  if(S.adv==='tap'&&!busy)next()});
+$('#hang').addEventListener('click',()=>{active=false;speechSynthesis.cancel();try{playing&&playing.stop()}catch(e){}clearInterval(timerT);
+  const tm=$('#tm');tm.textContent='Anruf beendet';setTimeout(reset,1500)});
+
+function reset(){active=false;busy=false;ringStop();[waitT,missT,stepT].forEach(clearTimeout);stepT=null;clearInterval(timerT);
+  try{speechSynthesis.cancel()}catch(e){}try{playing&&playing.stop()}catch(e){}
+  $$('.gb').forEach(g=>g.classList.remove('act'));try{wake&&wake.release()}catch(e){}wake=null;show('setup')}
+}
+</script>
+</body>
+</html>
